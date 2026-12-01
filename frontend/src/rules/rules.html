@@ -1,0 +1,354 @@
+<!-- Main content for the spending rules page. -->
+<main class="rules-page">
+  <!-- Page heading and primary creation action. -->
+  <header class="page-header">
+    <div>
+      <button class="back-button" type="button" (click)="backToDashboard()">
+        ← Back to Dashboard
+      </button>
+
+      <h1>Spending Rules</h1>
+      <p>Create personal spending guidelines for your AI assistant to monitor.</p>
+    </div>
+
+    <button
+      class="primary-button create-button"
+      type="button"
+      [disabled]="workingId() !== null || saving()"
+      (click)="startCreate()">
+      <span class="material-symbols-outlined" aria-hidden="true">add</span>
+      Create Rule
+    </button>
+  </header>
+
+  <!-- Announce failed operations and successful changes. -->
+  @if (errorMessage()) {
+    <p class="alert error" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (successMessage()) {
+    <p class="alert success" role="status">{{ successMessage() }}</p>
+  }
+
+  <!--
+    Summary statistics are derived from the rules signal.
+    They update automatically after creation, editing, or deletion.
+  -->
+  <section class="summary-grid" aria-label="Rules summary">
+    <article class="summary-card">
+      <span>Total Rules</span>
+      <strong>{{ rules().length }}</strong>
+    </article>
+
+    <article class="summary-card">
+      <span>Active Rules</span>
+      <strong class="active-count">{{ activeCount() }}</strong>
+    </article>
+
+    <article class="summary-card">
+      <span>Disabled Rules</span>
+      <strong>{{ disabledCount() }}</strong>
+    </article>
+  </section>
+
+  <!-- List the user's stored spending rules. -->
+  <section class="rules-section" aria-label="Your rules">
+    <h2>Your Rules</h2>
+
+    @if (loading()) {
+      <!-- Display a loading state while retrieving rules. -->
+      <p class="empty-state">Loading rules...</p>
+    } @else if (errorMessage() && rules().length === 0) {
+      <!-- Provide a recovery action if the initial request failed. -->
+      <button class="secondary-button" type="button" (click)="loadRules()">Try Again</button>
+    } @else if (rules().length === 0) {
+      <!-- Encourage new users to create their first rule. -->
+      <div class="empty-state">
+        <span class="material-symbols-outlined empty-icon" aria-hidden="true">tune</span>
+
+        <h3>No rules yet</h3>
+        <p>Create a spending rule to start personalizing your AI assistant.</p>
+
+        <button class="primary-button" type="button" (click)="startCreate()">
+          Create Your First Rule
+        </button>
+      </div>
+    } @else {
+      <!-- Track rules by database ID for efficient rendering. -->
+      <div class="rule-grid">
+        @for (rule of rules(); track rule.id) {
+          <article class="rule-card">
+            <!-- Icon, activation status, and status toggle. -->
+            <div class="rule-heading">
+              <span class="material-symbols-outlined rule-icon" aria-hidden="true">tune</span>
+
+              <div class="rule-status-controls">
+                <span class="status" [class.disabled]="!rule.enabled">
+                  {{ rule.enabled ? 'Active' : 'Disabled' }}
+                </span>
+
+                <!--
+                  The switch reflects the last confirmed backend state.
+                  Clicking it sends an update request to the API.
+                -->
+                <button
+                  class="toggle-switch"
+                  type="button"
+                  role="switch"
+                  aria-label="Rule enabled"
+                  [attr.aria-checked]="rule.enabled"
+                  [class.is-enabled]="rule.enabled"
+                  [disabled]="workingId() !== null || saving()"
+                  (click)="toggleEnabled(rule)">
+                  <span class="toggle-thumb"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Natural-language instruction supplied by the user. -->
+            <p class="rule-description">{{ rule.description }}</p>
+
+            <!-- Display the accounts targeted by this rule. -->
+            <div class="account-scope">
+              <span class="material-symbols-outlined" aria-hidden="true">
+                account_balance_wallet
+              </span>
+
+              <span>{{ accountScope(rule) }}</span>
+            </div>
+
+            <!-- Editing and deletion controls. -->
+            <div class="card-actions">
+              <button
+                class="secondary-button"
+                type="button"
+                [disabled]="workingId() !== null || saving()"
+                (click)="startEdit(rule)">
+                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                Edit
+              </button>
+
+              <button
+                class="danger-button"
+                type="button"
+                [disabled]="workingId() !== null || saving()"
+                (click)="deleteRule(rule)">
+                <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                Delete
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <!--
+    Shared create/edit modal.
+
+    The native HTML dialog provides keyboard focus management
+    and prevents interaction with the page behind the modal.
+  -->
+  <dialog
+    #ruleDialog
+    class="rule-dialog"
+    aria-labelledby="rule-dialog-title"
+    (cancel)="onDialogCancel($event)">
+    <div class="dialog-content">
+      <!-- Dynamically change the heading based on the form mode. -->
+      <header class="dialog-header">
+        <h2 id="rule-dialog-title">
+          {{
+            editingId() === null
+              ? 'Create a Spending Rule'
+              : 'Edit Spending
+          Rule'
+          }}
+        </h2>
+
+        <button
+          class="close-button"
+          type="button"
+          aria-label="Close rule form"
+          [disabled]="saving()"
+          (click)="cancelForm()">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <p class="dialog-description">
+        Describe a spending guideline in your own words. Your AI assistant will consider it when
+        analyzing your transactions.
+      </p>
+
+      <!-- Submit through Angular rather than reloading the page. -->
+      <form class="rule-form" (ngSubmit)="saveRule()">
+        <!--
+        Scrollable form body.
+
+        Keeping the form fields and validation messages in a separate
+        container allows the modal footer to remain visible when the
+        form exceeds the available screen height.
+        -->
+        <div class="dialog-body">
+          <!-- Prevent changes while the backend is saving the form. -->
+          <fieldset class="form-fields" [disabled]="saving()">
+            <!-- Natural-language rule description and character counter. -->
+            <div class="form-group">
+              <label class="field-label" for="ruleDescription">Rule description</label>
+
+              <textarea
+                id="ruleDescription"
+                name="ruleDescription"
+                [(ngModel)]="description"
+                [maxlength]="maxDescriptionLength"
+                rows="4"
+                required
+                autofocus
+                aria-describedby="description-counter"
+                placeholder="For example, notify me whenever I spend more than $100 at a restaurant."></textarea>
+
+              <p id="description-counter" class="character-counter">
+                {{ description.length }}/{{ maxDescriptionLength }} characters
+              </p>
+            </div>
+
+            <!--
+            Account scope selection.
+
+            All accounts includes future connected accounts.
+            Specific accounts includes only explicitly selected IDs.
+          -->
+            <fieldset class="scope-section">
+              <legend>Apply this rule to</legend>
+
+              <label class="scope-option">
+                <input type="radio" name="accountScope" value="all" [(ngModel)]="scope" />
+
+                <span class="option-text">
+                  <strong>All accounts</strong>
+                  <small>Includes current and future connected accounts.</small>
+                </span>
+              </label>
+
+              <label class="scope-option">
+                <input type="radio" name="accountScope" value="specific" [(ngModel)]="scope" />
+
+                <span class="option-text">
+                  <strong>Specific accounts</strong>
+                  <small>Choose which accounts this rule applies to.</small>
+                </span>
+              </label>
+
+              <!-- Only show account selection when it is relevant. -->
+              @if (scope === 'specific') {
+                <div class="account-selection">
+                  @if (accountsLoading()) {
+                    <p class="form-hint">Loading connected accounts...</p>
+                  } @else if (accountError()) {
+                    <p class="form-hint error-text" role="alert">
+                      {{ accountError() }}
+                    </p>
+
+                    <button class="secondary-button" type="button" (click)="loadAccounts()">
+                      Try Again
+                    </button>
+                  } @else if (accounts().length === 0) {
+                    <p class="form-hint">
+                      No connected accounts found. You can connect an account in Profile Settings.
+                    </p>
+                  } @else {
+                    <!-- Selection count and bulk-selection action. -->
+                    <div class="selection-toolbar">
+                      <span>
+                        {{ selectedAccountIds().length }} of {{ accounts().length }}
+                        accounts selected
+                      </span>
+
+                      <button class="text-button" type="button" (click)="toggleAllAccounts()">
+                        {{ allAccountsSelected() ? 'Deselect all' : 'Select all' }}
+                      </button>
+                    </div>
+
+                    <!--
+                    Each label wraps a real checkbox so the entire
+                    account row is clickable and keyboard accessible.
+                  -->
+                    <div class="account-list">
+                      @for (account of accounts(); track account.account_id) {
+                        <label
+                          class="account-option"
+                          [class.selected]="isAccountSelected(account.account_id)">
+                          <input
+                            type="checkbox"
+                            [checked]="isAccountSelected(account.account_id)"
+                            [disabled]="
+                              selectedAccountIds().length >= maxAccounts &&
+                              !isAccountSelected(account.account_id)
+                            "
+                            (change)="toggleAccount(account.account_id)" />
+
+                          <span class="material-symbols-outlined account-icon" aria-hidden="true">
+                            {{ accountIcon(account) }}
+                          </span>
+
+                          <span class="option-text">
+                            <strong>{{ account.name }}</strong>
+
+                            <small>
+                              {{ accountTypeLabel(account) }}
+                              @if (account.mask) {
+                                •••• {{ account.mask }}
+                              }
+                            </small>
+                          </span>
+                        </label>
+                      }
+                    </div>
+
+                    <!--
+                    Prevent an empty specific-account selection
+                    from being interpreted as all accounts by the API.
+                  -->
+                    @if (selectedAccountIds().length === 0) {
+                      <p class="form-hint">Select at least one account.</p>
+                    }
+                  }
+                </div>
+              }
+            </fieldset>
+          </fieldset>
+
+          <!-- Keep save errors inside the modal for easy recovery. -->
+          @if (formError()) {
+            <p class="alert error" role="alert">{{ formError() }}</p>
+          }
+
+          <!-- End of the independently scrollable form body. -->
+        </div>
+
+        <!--
+          New rules activate automatically.
+          Editing preserves the existing enabled status.
+          Cancel discards temporary form changes.
+        -->
+        <footer class="dialog-actions">
+          <button
+            class="secondary-button"
+            type="button"
+            [disabled]="saving()"
+            (click)="cancelForm()">
+            Cancel
+          </button>
+
+          <button class="primary-button" type="submit" [disabled]="!canSave()">
+            @if (saving()) {
+              Saving...
+            } @else {
+              {{ editingId() === null ? 'Create Rule' : 'Save Changes' }}
+            }
+          </button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+</main>
