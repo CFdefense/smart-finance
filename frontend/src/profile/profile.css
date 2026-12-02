@@ -170,7 +170,7 @@ button:disabled {
   gap: 15px;
   padding-top: 5px;
   padding-bottom: 5px;
-  max-width: 100%; 
+  max-width: 100%;
   overflow-x: auto;
 }
 
@@ -269,7 +269,7 @@ button:disabled {
     'Apple Color Emoji',
     'Segoe UI Emoji',
     'Segoe UI Symbol';
-  max-width: 100%; 
+  max-width: 100%;
   overflow-x: auto;
 }
 
@@ -279,7 +279,7 @@ button:disabled {
   justify-content: center;
   padding-left: 400px;
   padding-top: 20px;
-  max-width: 100%; 
+  max-width: 100%;
   overflow-x: auto;
 }
 
@@ -553,7 +553,7 @@ button:disabled {
 .container {
   display: flex;
   gap: 30px;
-  max-width: 100%; 
+  max-width: 100%;
   overflow-x: auto;
 }
 

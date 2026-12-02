@@ -213,7 +213,9 @@
               <div class="container">
                 @for (bank of linkedBanks(); track bank.itemId) {
                   <details open>
-                    <summary class="account-title">{{ bank.accounts[0].institution_name || 'Connected Bank' }}</summary>
+                    <summary class="account-title">
+                      {{ bank.accounts[0].institution_name || 'Connected Bank' }}
+                    </summary>
                     <div class="bank-connection">
                       @for (account of bank.accounts; track account.account_id) {
                         <div class="bank-account">
@@ -229,7 +231,9 @@
                           @if (account.current_balance !== null) {
                             <p>
                               Balance:
-                              {{ account.current_balance | currency: account.currency_code || 'USD' }}
+                              {{
+                                account.current_balance | currency: account.currency_code || 'USD'
+                              }}
                             </p>
                           }
                         </div>
@@ -240,7 +244,9 @@
                         class="disconnect-bank-button"
                         (click)="removeBank(bank.itemId)"
                         [disabled]="removingItem() !== null">
-                        {{ removingItem() === bank.itemId ? 'Disconnecting...' : 'Disconnect Bank' }}
+                        {{
+                          removingItem() === bank.itemId ? 'Disconnecting...' : 'Disconnect Bank'
+                        }}
                       </button>
                     </div>
                   </details>
