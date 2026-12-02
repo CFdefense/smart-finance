@@ -31,7 +31,9 @@ set -euo pipefail
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${HOME}/.cargo/bin"
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BRANCH="auto-container-update"
+BRANCH="${1:-main}"
+
+git switch $BRANCH 
 
 log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] auto-pull: $*"
