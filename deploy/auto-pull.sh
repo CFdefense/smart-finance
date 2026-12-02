@@ -29,7 +29,7 @@ set -euo pipefail
 # cron starts with a minimal PATH. deploy.sh also needs cargo and sqlx.
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${HOME}/.cargo/bin"
 
-REPO_DIR="${REPO_DIR:-${HOME}/smart-finance}"
+REPO_DIR="${REPO_DIR:-${HOME}/Dropbox/School/Capping/smart-finance}"
 BRANCH="auto-container_update"
 
 log() {
