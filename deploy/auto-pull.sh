@@ -21,7 +21,8 @@
 # Run by hand (same lock, so it can't overlap with cron):
 #   flock -n /tmp/auto-pull.lock ~/smart-finance/deploy/auto-pull.sh
 #
-# The checkout lives at $HOME/smart-finance. Set REPO_DIR to override.
+# The repo is found from where this script lives (the parent of deploy/),
+# so it works wherever the checkout is.
 # See docs/DEVELOPMENT.md, "Automatic updates (auto-pull)".
 
 set -euo pipefail
@@ -29,7 +30,7 @@ set -euo pipefail
 # cron starts with a minimal PATH. deploy.sh also needs cargo and sqlx.
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${HOME}/.cargo/bin"
 
-REPO_DIR="${REPO_DIR:-${HOME}/Dropbox/School/Capping/smart-finance}"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BRANCH="auto-container-update"
 
 log() {
@@ -44,7 +45,7 @@ die() {
 # Any unexpected failure still leaves a readable line in the log.
 trap 'log "error: \"${BASH_COMMAND}\" failed (line ${LINENO})"' ERR
 
-cd "$REPO_DIR" 2>/dev/null || die "repo not found at ${REPO_DIR}"
+cd "$REPO_DIR"
 
 log "checking origin/${BRANCH}"
 git fetch --quiet origin "$BRANCH"

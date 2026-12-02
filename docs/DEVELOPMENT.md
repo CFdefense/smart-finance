@@ -148,7 +148,7 @@ The script only fast-forwards. It stops with an error in the log, and deploys no
    */30 * * * * flock -n /tmp/auto-pull.lock $HOME/smart-finance/deploy/auto-pull.sh >> /var/log/auto-pull.log 2>&1
    ```
 
-   `flock -n` skips a run while a slow build from the previous run is still going. If the checkout is somewhere else, change the path and put `REPO_DIR=/path/to/checkout` before the script.
+   `flock -n` skips a run while a slow build from the previous run is still going. If the checkout is somewhere else, change the path; the script finds the repo from its own location.
 
 **Check the log:**
 
