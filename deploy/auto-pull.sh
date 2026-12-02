@@ -30,7 +30,7 @@ set -euo pipefail
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${HOME}/.cargo/bin"
 
 REPO_DIR="${REPO_DIR:-${HOME}/Dropbox/School/Capping/smart-finance}"
-BRANCH="auto-container_update"
+BRANCH="auto-container-update"
 
 log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] auto-pull: $*"
