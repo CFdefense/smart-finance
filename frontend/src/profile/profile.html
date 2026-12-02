@@ -1,8 +1,4 @@
 <main class="profile-page">
-  <header class="header">
-    <h1>{{ firstName }} {{ lastName }}</h1>
-  </header>
-
   @if (loading()) {
     <p>Loading profile...</p>
   } @else {
@@ -58,6 +54,9 @@
         <!-- <div *ngIf="currentView === 'accountInfo'" class="account"> -->
         <div class="account">
           <section class="accountInfo-section">
+            <header class="header">
+              <h1>{{ firstName }} {{ lastName }}</h1>
+            </header>
             <h2>Account Information</h2>
 
             <form (ngSubmit)="saveProfile()">
@@ -115,6 +114,9 @@
       @if (currentView === 'notifications') {
         <div class="notifications">
           <section class="notifications-section">
+            <header class="header">
+              <h1>{{ firstName }} {{ lastName }}</h1>
+            </header>
             <h2>Notification Preferences</h2>
 
             <label for="email" class="profile">Email Address</label>
@@ -187,6 +189,9 @@
       @if (currentView === 'banks') {
         <div class="account">
           <section class="accountInfo-section">
+            <header class="header">
+              <h1>{{ firstName }} {{ lastName }}</h1>
+            </header>
             <h2>Connected Bank Accounts</h2>
 
             <button
@@ -260,6 +265,9 @@
       @if (currentView === 'password') {
         <div class="password">
           <section class="password-section">
+            <header class="header">
+              <h1>{{ firstName }} {{ lastName }}</h1>
+            </header>
             <h2>Change Password</h2>
 
             <form (ngSubmit)="updatePassword()">
