@@ -170,6 +170,8 @@ button:disabled {
   gap: 15px;
   padding-top: 5px;
   padding-bottom: 5px;
+  max-width: 100%; 
+  overflow-x: auto;
 }
 
 /* Sidebar Styling */
@@ -267,6 +269,8 @@ button:disabled {
     'Apple Color Emoji',
     'Segoe UI Emoji',
     'Segoe UI Symbol';
+  max-width: 100%; 
+  overflow-x: auto;
 }
 
 .account {
@@ -275,6 +279,8 @@ button:disabled {
   justify-content: center;
   padding-left: 400px;
   padding-top: 20px;
+  max-width: 100%; 
+  overflow-x: auto;
 }
 
 .accountInfoInput {
@@ -406,10 +412,12 @@ button:disabled {
 
 /* Container for each connected financial institution. */
 .bank-connection {
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  border-left: 1px solid #ccc;
+  border-right: 1px solid #ccc;
+  border-bottom: 1px solid #ccc;
+  border-radius: 2px;
   padding: 16px;
-  margin-top: 16px;
+  margin-top: 0px;
 }
 
 /* Display individual accounts within a bank connection. */
@@ -464,12 +472,6 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* Keep connected bank cards compact within the redesigned Profile layout. */
-.bank-connection {
-  max-width: 520px;
-  font-size: 1.4rem;
-}
-
 .bank-connection h3 {
   font-size: 1.6rem;
   margin-bottom: 24px;
@@ -504,4 +506,59 @@ button:disabled {
   color: #666;
   transition: color 0.2s ease;
   padding-right: 30px;
+}
+
+.account-title {
+  font-size: 1.6rem;
+  /* margin: 24px; */
+  font-weight: bold;
+  border: 1px solid #ccc;
+  border-radius: 2px;
+  padding: 20px;
+  font-family:
+    'Inter Tight',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif,
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Segoe UI Symbol';
+}
+
+.bank-accounts {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding-right: 20px;
+}
+
+.keyboard-arrow-down {
+  background: none;
+  border: none;
+  color: grey;
+  font-size: 45px;
+  border-radius: 8px;
+  justify-content: left;
+  align-self: center;
+  cursor: pointer;
+}
+
+.account-header {
+  display: flex;
+}
+
+.container {
+  display: flex;
+  gap: 30px;
+  max-width: 100%; 
+  overflow-x: auto;
+}
+
+details {
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
 }
