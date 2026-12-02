@@ -8,6 +8,7 @@ import { Budgets } from '../budgets/budgets';
 import { AppLayout } from './app-layout/app-layout';
 import { authGuard } from './auth-guard';
 import { Landing } from './landing/landing';
+import { RulesPage } from '../rules/rules';
 import { PageNotFound } from './page-not-found/page-not-found';
 
 export const routeConfig: Routes = [
@@ -58,9 +59,10 @@ export const routeConfig: Routes = [
         path: 'budgets',
         component: Budgets,
       },
-
-      // We'll add /budgets and /rules here
-      // when those pages are implemented.
+      {
+        path: 'rules',
+        component: RulesPage,
+      },
     ],
   },
   { path: '**', component: PageNotFound },
