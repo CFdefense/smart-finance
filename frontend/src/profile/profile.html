@@ -69,7 +69,12 @@
                 required /> --->
               <mat-form-field appearance="outline" class="form-field">
                 <mat-label for="firstName" class="account-info-label">First Name</mat-label>
-                <input class="accountInfoInput" matInput type="text" [(ngModel)]="firstName" name="firstName">
+                <input
+                  class="accountInfoInput"
+                  matInput
+                  type="text"
+                  [(ngModel)]="firstName"
+                  name="firstName" />
               </mat-form-field>
 
               <!-- <label for="lastName">Last Name</label> -->
@@ -81,7 +86,12 @@
                 required /> --->
               <mat-form-field appearance="outline" class="form-field">
                 <mat-label for="lastName" class="account-info-label">Last Name</mat-label>
-                <input class="accountInfoInput" matInput type="text" [(ngModel)]="lastName" name="lastName">
+                <input
+                  class="accountInfoInput"
+                  matInput
+                  type="text"
+                  [(ngModel)]="lastName"
+                  name="lastName" />
               </mat-form-field>
 
               <!-- <label for="email">Email Address</label> -->
@@ -94,7 +104,12 @@
                 required /> --->
               <mat-form-field appearance="outline" class="form-field">
                 <mat-label for="email" class="account-info-label">Email Address</mat-label>
-                <input class="accountInfoInput" matInput type="email" [(ngModel)]="email" name="email">
+                <input
+                  class="accountInfoInput"
+                  matInput
+                  type="email"
+                  [(ngModel)]="email"
+                  name="email" />
               </mat-form-field>
 
               <!-- <label for="phoneNumber">Phone Number</label> -->
@@ -106,9 +121,15 @@
                 [(ngModel)]="phoneNumber"
                 required /> --->
               <mat-form-field appearance="outline" class="form-field">
-                <mat-label for="phoneNumber" class="account-info-label" >Phone Number</mat-label>
+                <mat-label for="phoneNumber" class="account-info-label">Phone Number</mat-label>
                 <span matTextPrefix class="accountInfoInput">+1 &nbsp;</span>
-                <input class="accountInfoInput" matInput type="tel" [(ngModel)]="phoneNumber" name="phoneNumber" mask="000-000-0000">
+                <input
+                  class="accountInfoInput"
+                  matInput
+                  type="tel"
+                  [(ngModel)]="phoneNumber"
+                  name="phoneNumber"
+                  mask="000-000-0000" />
               </mat-form-field>
 
               <button type="submit" [disabled]="saving()" class="save">
