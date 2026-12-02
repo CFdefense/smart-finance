@@ -124,3 +124,44 @@ The script runs these steps, and the order matters:
 5. Build the backend image.
 6. Build the other images and start everything.
 
+### Automatic updates (auto-pull)
+
+On the lab VM, cron runs [`deploy/auto-pull.sh`](../deploy/auto-pull.sh) every 30 minutes. It checks GitHub, and if `main` has new commits it fast-forwards the checkout and runs `deploy/deploy.sh main` (the steps above). If nothing changed it exits after one log line.
+
+> **`main` is deployed automatically.** Merge only pull requests whose CI passes. A broken `main` reaches the VM within 30 minutes.
+
+The script only fast-forwards. It stops with an error in the log, and deploys nothing, if the VM checkout is not on `main`, has uncommitted edits, or has local commits. Don't edit files on the VM: make the change in a PR. If that happens, fix the checkout by hand (for example `git status`, then `git stash` or `git checkout -- <file>`). The next run picks up from there.
+
+**Install** (once, as the VM user that owns the checkout):
+
+1. Clone the repo to `~/smart-finance` and create `.env` there.
+2. Make sure that user can run Docker without `sudo` (`sudo usermod -aG docker $USER`, then log in again). `cargo` and `sqlx` must be in `~/.cargo/bin`.
+3. Create the log file:
+
+   ```bash
+   sudo touch /var/log/auto-pull.log && sudo chown "$USER" /var/log/auto-pull.log
+   ```
+
+4. Run `crontab -e` and add:
+
+   ```
+   */30 * * * * flock -n /tmp/auto-pull.lock $HOME/smart-finance/deploy/auto-pull.sh >> /var/log/auto-pull.log 2>&1
+   ```
+
+   `flock -n` skips a run while a slow build from the previous run is still going. If the checkout is somewhere else, change the path; the script finds the repo from its own location.
+
+**Check the log:**
+
+```bash
+tail -f /var/log/auto-pull.log
+```
+
+Each run prints timestamped lines: `checking origin/main`, then `no changes`, or `pulled <old> -> <new>`, `rebuilding`, `rebuild finished`, or an `error: ...` line. The services' own logs survive rebuilds in `logs/backend/` and `logs/ai-service/` in the checkout.
+
+**Run it now by hand** (same lock, so it can't overlap with cron):
+
+```bash
+flock -n /tmp/auto-pull.lock ~/smart-finance/deploy/auto-pull.sh
+```
+
+**Turn it off:** run `crontab -e` and put `#` in front of the line, or delete it. Running containers keep running.
