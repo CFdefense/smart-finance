@@ -33,8 +33,6 @@ export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${HOME
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BRANCH="${1:-main}"
 
-git switch $BRANCH 
-
 log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] auto-pull: $*"
 }
