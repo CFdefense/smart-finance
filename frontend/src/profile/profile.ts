@@ -157,10 +157,10 @@ export class UserProfile implements OnInit {
       this.errorMessage.set('Please enter a valid email address.');
       return;
     }
-
+    this.phoneNumber = (this.phoneNumber.startsWith("+1")) ? this.phoneNumber : "+1"+this.phoneNumber
+    
     const phone = this.phoneNumber.trim();
-
-    if (phone && !/^\+[1-9]\d{7,14}$/.test(phone)) {
+    if (phone && !/^\+[0-9]\d{7,14}$/.test(phone)) {
       this.errorMessage.set('Phone number must include the country code, such as +15551234567.');
       return;
     }
