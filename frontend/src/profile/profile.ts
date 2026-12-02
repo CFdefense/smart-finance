@@ -5,6 +5,9 @@ import { Router } from '@angular/router';
 import { ProfileService } from '../app/services/profile.service';
 import { PlaidAccount, PlaidService } from '../app/services/plaid.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 
 /**
  * Describe the Plaid SDK loaded through index.html.
@@ -25,10 +28,11 @@ declare const Plaid: {
 };
 
 @Component({
-  imports: [FormsModule, CurrencyPipe],
+  imports: [FormsModule, CurrencyPipe, MatFormFieldModule, MatInputModule, NgxMaskDirective],
   selector: 'app-root',
   styleUrl: './profile.css',
   templateUrl: './profile.html',
+  providers: [provideNgxMask()],
 })
 export class UserProfile implements OnInit {
   private readonly profileService = inject(ProfileService);
@@ -158,9 +162,14 @@ export class UserProfile implements OnInit {
       return;
     }
 
-    const phone = this.phoneNumber.trim();
+    if (this.phoneNumber != '') {
+      this.phoneNumber = this.phoneNumber.startsWith('+1')
+        ? this.phoneNumber
+        : '+1' + this.phoneNumber;
+    }
 
-    if (phone && !/^\+[1-9]\d{7,14}$/.test(phone)) {
+    const phone = this.phoneNumber.trim();
+    if (phone && !/^\+[0-9]\d{7,14}$/.test(phone)) {
       this.errorMessage.set('Phone number must include the country code, such as +15551234567.');
       return;
     }
