@@ -61,13 +61,9 @@
           @if (loadingSessions()) {
             <p class="panel-message">Loading conversations...</p>
           }
-
           @if (historyError()) {
-            <p class="error-message" role="alert">
-              {{ historyError() }}
-            </p>
+            <p class="error-message" role="alert">{{ historyError() }}</p>
           }
-
           @if (!loadingSessions() && sessions().length === 0) {
             <p class="panel-message">No previous conversations yet.</p>
           }
@@ -136,11 +132,9 @@
               <p>Ask about spending, budgets, savings goals, or general financial questions.</p>
             </div>
           }
-
           @if (loadingConversation()) {
             <p class="panel-message">Opening conversation...</p>
           }
-
           @for (message of messages(); track message.id) {
             <div
               class="message"
@@ -176,7 +170,6 @@
               </p>
             </div>
           }
-
           @if (sending()) {
             <div class="live-response">
               @if (activity().length > 0) {
@@ -191,14 +184,12 @@
                   }
                 </div>
               }
-
               @if (currentStatus()) {
                 <p class="stream-status" role="status">
                   <span class="loading-dot"></span>
                   {{ currentStatus() }}
                 </p>
               }
-
               @if (streamedText()) {
                 <div class="message assistant-message streaming-message">
                   <p>
@@ -214,11 +205,8 @@
               }
             </div>
           }
-
           @if (errorMessage()) {
-            <p class="error-message" role="alert">
-              {{ errorMessage() }}
-            </p>
+            <p class="error-message" role="alert">{{ errorMessage() }}</p>
           }
         </div>
 
@@ -226,6 +214,13 @@
         <form class="chat-composer" (submit)="$event.preventDefault(); send()">
           <label for="chat-input" class="sr-only">Your message</label>
 
+          <!--
+  Keep the textarea editable and focused while the AI responds,
+  allowing users to prepare their next question without clicking again.
+
+  Duplicate submissions are still prevented by the Send button
+  and the validation guard inside the send() method.
+-->
           <textarea
             id="chat-input"
             rows="2"
@@ -234,7 +229,7 @@
             [value]="draft()"
             (input)="draft.set($any($event.target).value)"
             (keydown)="onComposerKeydown($event)"
-            [disabled]="sending() || loadingConversation()"></textarea>
+            [disabled]="loadingConversation()"></textarea>
 
           <button
             type="submit"
