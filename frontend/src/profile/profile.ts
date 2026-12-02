@@ -157,8 +157,8 @@ export class UserProfile implements OnInit {
       this.errorMessage.set('Please enter a valid email address.');
       return;
     }
-    
-    if (this.phoneNumber != "") {
+
+    if (this.phoneNumber != '') {
       this.phoneNumber = this.phoneNumber.startsWith('+1')
         ? this.phoneNumber
         : '+1' + this.phoneNumber;
