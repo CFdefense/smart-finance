@@ -1,13 +1,4 @@
-<main>
-  <header class="header">
-    <!---
-    <div class="back-button">
-      <button type="button" (click)="backToDashboard()" class="back">←</button>
-    </div>
-    --->
-    <h1>{{ firstName }} {{ lastName }}</h1>
-  </header>
-
+<main class="profile-page">
   @if (loading()) {
     <p>Loading profile...</p>
   } @else {
@@ -63,42 +54,83 @@
         <!-- <div *ngIf="currentView === 'accountInfo'" class="account"> -->
         <div class="account">
           <section class="accountInfo-section">
+            <header class="header">
+              <h1>{{ firstName }} {{ lastName }}</h1>
+            </header>
             <h2>Account Information</h2>
 
             <form (ngSubmit)="saveProfile()">
-              <label for="firstName">First Name</label>
-              <input
+              <!-- <label for="firstName">First Name</label> -->
+              <!--- <input
                 class="accountInfoInput"
                 id="firstName"
                 name="firstName"
                 [(ngModel)]="firstName"
-                required />
+                required /> --->
+              <mat-form-field appearance="outline" class="form-field">
+                <mat-label for="firstName" class="account-info-label">First Name</mat-label>
+                <input
+                  class="accountInfoInput"
+                  matInput
+                  type="text"
+                  [(ngModel)]="firstName"
+                  name="firstName" />
+              </mat-form-field>
 
-              <label for="lastName">Last Name</label>
-              <input
+              <!-- <label for="lastName">Last Name</label> -->
+              <!--- <input
                 class="accountInfoInput"
                 id="lastName"
                 name="lastName"
                 [(ngModel)]="lastName"
-                required />
+                required /> --->
+              <mat-form-field appearance="outline" class="form-field">
+                <mat-label for="lastName" class="account-info-label">Last Name</mat-label>
+                <input
+                  class="accountInfoInput"
+                  matInput
+                  type="text"
+                  [(ngModel)]="lastName"
+                  name="lastName" />
+              </mat-form-field>
 
-              <label for="email">Email Address</label>
-              <input
+              <!-- <label for="email">Email Address</label> -->
+              <!--- <input
                 class="accountInfoInput"
                 id="email"
                 name="email"
                 type="email"
                 [(ngModel)]="email"
-                required />
+                required /> --->
+              <mat-form-field appearance="outline" class="form-field">
+                <mat-label for="email" class="account-info-label">Email Address</mat-label>
+                <input
+                  class="accountInfoInput"
+                  matInput
+                  type="email"
+                  [(ngModel)]="email"
+                  name="email" />
+              </mat-form-field>
 
-              <label for="phoneNumber">Phone Number</label>
-              <input
+              <!-- <label for="phoneNumber">Phone Number</label> -->
+              <!--- <input
                 id="phoneNumber"
                 name="phoneNumber"
                 type="tel"
-                placeholder="+15551234567"
+                placeholder="+1 555-123-4567"
                 [(ngModel)]="phoneNumber"
-                required />
+                required /> --->
+              <mat-form-field appearance="outline" class="form-field">
+                <mat-label for="phoneNumber" class="account-info-label">Phone Number</mat-label>
+                <span matTextPrefix class="accountInfoInput">+1 &nbsp;</span>
+                <input
+                  class="accountInfoInput"
+                  matInput
+                  type="tel"
+                  [(ngModel)]="phoneNumber"
+                  name="phoneNumber"
+                  mask="000-000-0000" />
+              </mat-form-field>
 
               <button type="submit" [disabled]="saving()" class="save">
                 {{ saving() ? 'Saving...' : 'Save Changes' }}
@@ -120,6 +152,9 @@
       @if (currentView === 'notifications') {
         <div class="notifications">
           <section class="notifications-section">
+            <header class="header">
+              <h1>{{ firstName }} {{ lastName }}</h1>
+            </header>
             <h2>Notification Preferences</h2>
 
             <label for="email" class="profile">Email Address</label>
@@ -146,7 +181,7 @@
                 id="phoneNumber"
                 name="phoneNumber"
                 type="tel"
-                placeholder="+15551234567"
+                placeholder="+1 555-123-4567"
                 [(ngModel)]="phoneNumber"
                 class="notificationsPhone"
                 disabled />
@@ -191,7 +226,10 @@
 
       @if (currentView === 'banks') {
         <div class="account">
-          <section class="accountInfo-section bank-management-section">
+          <section class="accountInfo-section">
+            <header class="header">
+              <h1>{{ firstName }} {{ lastName }}</h1>
+            </header>
             <h2>Connected Bank Accounts</h2>
 
             <button
@@ -215,39 +253,48 @@
             } @else if (linkedBanks().length === 0) {
               <p>You haven't connected any bank accounts yet.</p>
             } @else {
-              @for (bank of linkedBanks(); track bank.itemId) {
-                <div class="bank-connection">
-                  <h3>{{ bank.accounts[0].institution_name || 'Connected Bank' }}</h3>
+              <div class="container">
+                @for (bank of linkedBanks(); track bank.itemId) {
+                  <details open>
+                    <summary class="account-title">
+                      {{ bank.accounts[0].institution_name || 'Connected Bank' }}
+                    </summary>
+                    <div class="bank-connection">
+                      @for (account of bank.accounts; track account.account_id) {
+                        <div class="bank-account">
+                          <p>
+                            <strong>{{ account.name }}</strong>
+                            @if (account.mask) {
+                              <span>•••• {{ account.mask }}</span>
+                            }
+                          </p>
 
-                  @for (account of bank.accounts; track account.account_id) {
-                    <div class="bank-account">
-                      <p>
-                        <strong>{{ account.name }}</strong>
-                        @if (account.mask) {
-                          <span>•••• {{ account.mask }}</span>
-                        }
-                      </p>
+                          <p>Type: {{ account.account_subtype || account.account_type }}</p>
 
-                      <p>Type: {{ account.account_subtype || account.account_type }}</p>
-
-                      @if (account.current_balance !== null) {
-                        <p>
-                          Balance:
-                          {{ account.current_balance | currency: account.currency_code || 'USD' }}
-                        </p>
+                          @if (account.current_balance !== null) {
+                            <p>
+                              Balance:
+                              {{
+                                account.current_balance | currency: account.currency_code || 'USD'
+                              }}
+                            </p>
+                          }
+                        </div>
                       }
-                    </div>
-                  }
 
-                  <button
-                    type="button"
-                    class="disconnect-bank-button"
-                    (click)="removeBank(bank.itemId)"
-                    [disabled]="removingItem() !== null">
-                    {{ removingItem() === bank.itemId ? 'Disconnecting...' : 'Disconnect Bank' }}
-                  </button>
-                </div>
-              }
+                      <button
+                        type="button"
+                        class="disconnect-bank-button"
+                        (click)="removeBank(bank.itemId)"
+                        [disabled]="removingItem() !== null">
+                        {{
+                          removingItem() === bank.itemId ? 'Disconnecting...' : 'Disconnect Bank'
+                        }}
+                      </button>
+                    </div>
+                  </details>
+                }
+              </div>
             }
           </section>
         </div>
@@ -256,6 +303,9 @@
       @if (currentView === 'password') {
         <div class="password">
           <section class="password-section">
+            <header class="header">
+              <h1>{{ firstName }} {{ lastName }}</h1>
+            </header>
             <h2>Change Password</h2>
 
             <form (ngSubmit)="updatePassword()">
